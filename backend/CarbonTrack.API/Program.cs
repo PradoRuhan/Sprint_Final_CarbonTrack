@@ -1,3 +1,5 @@
+using CarbonTrack.API.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,21 +8,42 @@ var builder = WebApplication.CreateBuilder(args);
 // Configuração dos serviços
 // ============================================
 
-// Controllers da aplicação
 builder.Services.AddControllers();
 
-// Documentação e testes da API com Swagger
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Construção da aplicação
+// Conexão com o banco de dados MySQL
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string não configurada.");
+
+// Entity Framework Core
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+  options.UseMySQL(connectionString);
+});
+
+// CORS - comunicação com Angular local
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("CarbonTrackFrontend", policy =>
+  {
+    policy
+        .WithOrigins("http://localhost:4200")
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+  });
+});
+
 var app = builder.Build();
 
 // ============================================
-// Configuração do pipeline HTTP
+// Pipeline HTTP
 // ============================================
 
-// Swagger disponível para avaliação da Sprint
 app.UseSwagger();
 
 app.UseSwaggerUI(options =>
@@ -33,14 +56,12 @@ app.UseSwaggerUI(options =>
   );
 });
 
-// Redirecionamento para HTTPS
 app.UseHttpsRedirection();
 
-// Autorização
+app.UseCors("CarbonTrackFrontend");
+
 app.UseAuthorization();
 
-// Mapeamento dos Controllers
 app.MapControllers();
 
-// Inicialização da aplicação
 app.Run();
