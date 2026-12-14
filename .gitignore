@@ -42,3 +42,28 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# ============================================
+# ASP.NET Core - CarbonTrack Backend
+# ============================================
+
+**/bin/
+**/obj/
+**/.vs/
+**/TestResults/
+
+*.user
+*.suo
+
+# Configuracoes locais e credenciais
+**/appsettings.Local.json
+**/appsettings.Production.json
+
+.env
+.env.*
+!.env.example
+
+# Arquivos de publicacao
+*.pubxml
+*.pubxml.user
+*.PublishSettings
