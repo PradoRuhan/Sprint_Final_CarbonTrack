@@ -1,0 +1,206 @@
+[1mdiff --git a/backend/CarbonTrack.API/CarbonTrack.API.csproj b/backend/CarbonTrack.API/CarbonTrack.API.csproj[m
+[1mindex d019947..4ee7ce6 100644[m
+[1m--- a/backend/CarbonTrack.API/CarbonTrack.API.csproj[m
+[1m+++ b/backend/CarbonTrack.API/CarbonTrack.API.csproj[m
+[36m@@ -8,6 +8,7 @@[m
+   </PropertyGroup>[m
+ [m
+   <ItemGroup>[m
+[32m+[m[32m    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />[m
+     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />[m
+     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">[m
+       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>[m
+[36m@@ -17,9 +18,4 @@[m
+     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />[m
+   </ItemGroup>[m
+ [m
+[31m-  <ItemGroup>[m
+[31m-    <Folder Include="DTOs\" />[m
+[31m-    <Folder Include="Services\" />[m
+[31m-  </ItemGroup>[m
+[31m-[m
+ </Project>[m
+[1mdiff --git a/backend/CarbonTrack.API/Controllers/AuthController.cs b/backend/CarbonTrack.API/Controllers/AuthController.cs[m
+[1mnew file mode 100644[m
+[1mindex 0000000..097566c[m
+[1m--- /dev/null[m
+[1m+++ b/backend/CarbonTrack.API/Controllers/AuthController.cs[m
+[36m@@ -0,0 +1,227 @@[m
+[32m+[m[32musing System.Security.Claims;[m
+[32m+[m[32musing CarbonTrack.API.Data;[m
+[32m+[m[32musing CarbonTrack.API.DTOs.Auth;[m
+[32m+[m[32musing CarbonTrack.API.Enums;[m
+[32m+[m[32musing CarbonTrack.API.Models;[m
+[32m+[m[32musing CarbonTrack.API.Services;[m
+[32m+[m[32musing Microsoft.AspNetCore.Authorization;[m
+[32m+[m[32musing Microsoft.AspNetCore.Identity;[m
+[32m+[m[32musing Microsoft.AspNetCore.Mvc;[m
+[32m+[m[32musing Microsoft.EntityFrameworkCore;[m
+[32m+[m
+[32m+[m[32mnamespace CarbonTrack.API.Controllers;[m
+[32m+[m
+[32m+[m[32m[ApiController][m
+[32m+[m[32m[Route("api/auth")][m
+[32m+[m[32mpublic class AuthController : ControllerBase[m
+[32m+[m[32m{[m
+[32m+[m[32m  private readonly AppDbContext _context;[m
+[32m+[m[32m  private readonly TokenService _tokenService;[m
+[32m+[m[32m  private readonly IPasswordHasher<Usuario> _passwordHasher;[m
+[32m+[m
+[32m+[m[32m  public AuthController([m
+[32m+[m[32m      AppDbContext context,[m
+[32m+[m[32m      TokenService tokenService,[m
+[32m+[m[32m      IPasswordHasher<Usuario> passwordHasher)[m
+[32m+[m[32m  {[m
+[32m+[m[32m    _context = context;[m
+[32m+[m[32m    _tokenService = tokenService;[m
+[32m+[m[32m    _passwordHasher = passwordHasher;[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m[32m  // CADASTRO DE PRODUTOR[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m
+[32m+[m[32m  [HttpPost("register")][m
+[32m+[m[32m  [AllowAnonymous][m
+[32m+[m[32m  public async Task<IActionResult> Register(RegisterDto dto)[m
+[32m+[m[32m  {[m
+[32m+[m[32m    if (!dto.AceiteTermos)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      return BadRequest(new[m
+[32m+[m[32m      {[m
+[32m+[m[32m        mensagem = "É necessário aceitar os termos de uso."[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (string.IsNullOrWhiteSpace(dto.Nome))[m
+[32m+[m[32m    {[m
+[32m+[m[32m      return BadRequest(new[m
+[32m+[m[32m      {[m
+[32m+[m[32m        mensagem = "Informe um nome válido."[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    var email = dto.Email.Trim().ToLowerInvariant();[m
+[32m+[m
+[32m+[m[32m    var emailExiste = await _context.Usuarios[m
+[32m+[m[32m        .AnyAsync(u => u.Email == email);[m
+[32m+[m
+[32m+[m[32m    if (emailExiste)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      return Conflict(new[m
+[32m+[m[32m      {[m
+[32m+[m[32m        mensagem = "Este e-mail já está cadastrado."[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    var usuario = new Usuario[m
+[32m+[m[32m    {[m
+[32m+[m[32m      Nome = dto.Nome.Trim(),[m
+[32m+[m[32m      Email = email,[m
+[32m+[m[32m      Telefone = dto.Telefone?.Trim(),[m
+[32m+[m[32m      Perfil = PerfilUsuario.Produtor,[m
+[32m+[m[32m      Ativo = true,[m
+[32m+[m[32m      AceiteTermosEm = DateTime.UtcNow,[m
+[32m+[m[32m      CriadoEm = DateTime.UtcNow[m
+[32m+[m[32m    };[m
+[32m+[m
+[32m+[m[32m    usuario.SenhaHash = _passwordHasher.HashPassword([m
+[32m+[m[32m        usuario,[m
+[32m+[m[32m        dto.Senha[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    _context.Usuarios.Add(usuario);[m
+[32m+[m
+[32m+[m[32m    try[m
+[32m+[m[32m    {[m
+[32m+[m[32m      await _context.SaveChangesAsync();[m
+[32m+[m[32m    }[m
+[32m+[m[32m    catch (DbUpdateException)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      if (await _context.Usuarios.AsNoTracking()[m
+[32m+[m[32m          .AnyAsync(u => u.Email == email))[m
+[32m+[m[32m      {[m
+[32m+[m[32m        return Conflict(new[m
+[32m+[m[32m        {[m
+[32m+[m[32m          mensagem = "Este e-mail já está cadastrado."[m
+[32m+[m[32m        });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      throw;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    return StatusCode(201, new[m
+[32m+[m[32m    {[m
+[32m+[m[32m      mensagem = "Usuário cadastrado com sucesso.",[m
+[32m+[m[32m      usuario = MapearUsuario(usuario)[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m[32m  // LOGIN[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m
+[32m+[m[32m  [HttpPost("login")][m
+[32m+[m[32m  [AllowAnonymous][m
+[32m+[m[32m  public async Task<IActionResult> Login(LoginDto dto)[m
+[32m+[m[32m  {[m
+[32m+[m[32m    var email = dto.Email.Trim().ToLowerInvariant();[m
+[32m+[m
+[32m+[m[32m    var usuario = await _context.Usuarios[m
+[32m+[m[32m        .FirstOrDefaultAsync(u => u.Email == email);[m
+[32m+[m
+[32m+[m[32m    if (usuario is null || !usuario.Ativo)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      return Unauthorized(new[m
+[32m+[m[32m      {[m
+[32m+[m[32m        mensagem = "E-mail ou senha inválidos."[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    var resultado = _passwordHasher.VerifyHashedPassword([m
+[32m+[m[32m        usuario,[m
+[32m+[m[32m        usuario.SenhaHash,[m
+[32m+[m[32m        dto.Senha[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    if (resultado == PasswordVerificationResult.Failed)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      return Unauthorized(new[m
+[32m+[m[32m      {[m
+[32m+[m[32m        mensagem = "E-mail ou senha inválidos."[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (resultado ==[m
+[32m+[m[32m        PasswordVerificationResult.SuccessRehashNeeded)[m
+[32m+[m[32m    {[m
+[32m+[m[32m      usuario.SenhaHash = _passwordHasher.HashPassword([m
+[32m+[m[32m          usuario,[m
+[32m+[m[32m          dto.Senha);[m
+[32m+[m
+[32m+[m[32m      await _context.SaveChangesAsync();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    var token = _tokenService.GerarToken(usuario);[m
+[32m+[m
+[32m+[m[32m    return Ok(new AuthResponseDto[m
+[32m+[m[32m    {[m
+[32m+[m[32m      Token = token.Token,[m
+[32m+[m[32m      ExpiraEm = token.ExpiraEm,[m
+[32m+[m[32m      Usuario = MapearUsuario(usuario)[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m[32m  // PERFIL AUTENTICADO[m
+[32m+[m[32m  // ==========================================[m
+[32m+[m
+[32m+[m[32m  [HttpGet("me")][m
+[32m+[m[32m  [Authorize][m
+[32m+[m[32m  public async Task<IActionResult> Me()[m
+[32m+[m[32m  {[m
+[32m+[m[32m    var identificador = User.FindFirstValue([m
+[32m+[m[32m        ClaimTypes.NameIdentifier);[m
+[32m+[m
+[32m+[m[32m    if (!int.TryPars
