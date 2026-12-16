@@ -1,160 +1,628 @@
+
 <section
   class="onboarding-section py-5"
-  [style.background-image]="'linear-gradient(180deg, rgba(238,241,238,0.75), rgba(238,241,238,0.88)), url(' + backgroundImageUrl + ')'"
+  [style.background-image]="
+    'linear-gradient(180deg, rgba(238,241,238,0.75), rgba(238,241,238,0.88)), url('
+    + backgroundImageUrl + ')'
+  "
 >
+
   <div class="container" style="max-width: 640px;">
-    <button type="button" class="cancel-onboarding-link mb-3" (click)="cancelOnboarding()">
-      <i class="bi bi-arrow-left"></i> Cancelar e sair
+
+    <!-- VOLTAR AO DASHBOARD -->
+
+    <button
+      type="button"
+      class="cancel-onboarding-link mb-3"
+      (click)="cancelOnboarding()"
+      [disabled]="loading()"
+    >
+
+      <i class="bi bi-arrow-left"></i>
+      Voltar ao painel
+
     </button>
 
-    <h2 class="fw-bold mb-1">Cadastro na Plataforma</h2>
-    <p class="text-secondary mb-4">Siga os passos abaixo para ingressar seu projeto no mercado de carbono.</p>
+    <h2 class="fw-bold mb-1">
+      Cadastro na Plataforma
+    </h2>
+
+    <p class="text-secondary mb-4">
+      Cadastre sua propriedade na CarbonTrack
+      e acompanhe seus projetos ambientais.
+    </p>
+
+    <!-- INDICADORES DAS ETAPAS -->
+
     <div class="stepper mb-4">
-      <div class="stepper-item" [class.done]="currentStep() > 1" [class.current]="currentStep() === 1">
+
+      <!-- ETAPA 1 -->
+
+      <div
+        class="stepper-item"
+        [class.done]="currentStep() > 1"
+        [class.current]="currentStep() === 1"
+      >
+
         <div class="stepper-circle">
-          <i class="bi bi-check-lg" *ngIf="currentStep() > 1"></i>
-          <span *ngIf="currentStep() <= 1">1</span>
+
+          <i
+            class="bi bi-check-lg"
+            *ngIf="currentStep() > 1"
+          ></i>
+
+          <span *ngIf="currentStep() <= 1">
+            1
+          </span>
+
         </div>
+
       </div>
-      <div class="stepper-line" [class.filled]="currentStep() > 1"></div>
-      <div class="stepper-item" [class.done]="currentStep() > 2" [class.current]="currentStep() === 2">
+
+      <div
+        class="stepper-line"
+        [class.filled]="currentStep() > 1"
+      ></div>
+
+      <!-- ETAPA 2 -->
+
+      <div
+        class="stepper-item"
+        [class.done]="currentStep() > 2"
+        [class.current]="currentStep() === 2"
+      >
+
         <div class="stepper-circle">
-          <i class="bi bi-check-lg" *ngIf="currentStep() > 2"></i>
-          <span *ngIf="currentStep() <= 2">2</span>
+
+          <i
+            class="bi bi-check-lg"
+            *ngIf="currentStep() > 2"
+          ></i>
+
+          <span *ngIf="currentStep() <= 2">
+            2
+          </span>
+
         </div>
+
       </div>
-      <div class="stepper-line" [class.filled]="currentStep() > 2"></div>
-      <div class="stepper-item" [class.current]="currentStep() === 3">
-        <div class="stepper-circle"><span>3</span></div>
+
+      <div
+        class="stepper-line"
+        [class.filled]="currentStep() > 2"
+      ></div>
+
+      <!-- ETAPA 3 -->
+
+      <div
+        class="stepper-item"
+        [class.current]="currentStep() === 3"
+      >
+
+        <div class="stepper-circle">
+
+          <span>3</span>
+
+        </div>
+
       </div>
+
     </div>
+
+    <!-- CARD PRINCIPAL -->
 
     <div class="card border-0 shadow-sm p-4 p-md-5">
 
-      <!-- STEP 1 -->
+      <!-- MENSAGENS DE ERRO -->
+
+      <div
+        class="alert alert-danger"
+        role="alert"
+        *ngIf="errorMessage()"
+      >
+
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+        {{ errorMessage() }}
+
+      </div>
+
+      <!-- ================================== -->
+      <!-- ETAPA 1 - DADOS DO PRODUTOR         -->
+      <!-- ================================== -->
+
       <div *ngIf="currentStep() === 1">
-        <h5 class="fw-bold mb-1">Dados do Produtor / Cooperativa</h5>
-        <p class="text-secondary small mb-4">Informações básicas para registro na plataforma.</p>
 
-        <form [formGroup]="stepOneForm">
-          <label class="form-label fw-bold small">Nome Completo ou Razão Social</label>
-          <input type="text" class="form-control mb-3" formControlName="fullName"
-                 placeholder="Ex: Cooperativa Agroflorestal São José"
-                 [class.is-invalid]="step1.fullName.invalid && step1.fullName.touched" />
+        <h5 class="fw-bold mb-1">
+          Dados do Produtor
+        </h5>
 
-          <div class="row">
-            <div class="col-md-6">
-              <label class="form-label fw-bold small">CPF / CNPJ</label>
-              <input type="text" class="form-control mb-3" formControlName="document"
-                     placeholder="00.000.000/0000-00"
-                     [class.is-invalid]="step1.document.invalid && step1.document.touched" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold small">Telefone / WhatsApp</label>
-              <input type="text" class="form-control mb-3" formControlName="phone"
-                     placeholder="(00) 00000-0000"
-                     [class.is-invalid]="step1.phone.invalid && step1.phone.touched" />
-            </div>
-          </div>
+        <p class="text-secondary small mb-4">
+          Confirme os dados da sua conta.
+        </p>
 
-          <label class="form-label fw-bold small">E-mail</label>
-          <input type="email" class="form-control mb-4" formControlName="email"
-                 placeholder="contato@cooperativa.com.br"
-                 [class.is-invalid]="step1.email.invalid && step1.email.touched" />
+        <label class="form-label fw-bold small">
+          Nome completo
+        </label>
 
-          <div class="d-flex justify-content-between">
-            <button type="button" class="btn btn-outline-success rounded-pill px-4" (click)="cancelOnboarding()">
-              Cancelar
-            </button>
-            <button type="button" class="btn btn-success rounded-pill px-4" (click)="nextStep()">
-              Próximo Passo <i class="bi bi-chevron-right"></i>
-            </button>
-          </div>
-        </form>
+        <input
+          type="text"
+          class="form-control mb-3"
+          [value]="currentUser()?.name ?? ''"
+          readonly
+        />
+
+        <label class="form-label fw-bold small">
+          E-mail
+        </label>
+
+        <input
+          type="email"
+          class="form-control mb-3"
+          [value]="currentUser()?.email ?? ''"
+          readonly
+        />
+
+        <label class="form-label fw-bold small">
+          Perfil
+        </label>
+
+        <input
+          type="text"
+          class="form-control mb-4"
+          value="Produtor Rural"
+          readonly
+        />
+
+        <div class="alert alert-success small">
+
+          <i class="bi bi-shield-check me-2"></i>
+
+          A propriedade será vinculada
+          automaticamente à sua conta.
+
+        </div>
+
+        <div class="d-flex justify-content-between gap-2">
+
+          <button
+            type="button"
+            class="btn btn-outline-success rounded-pill px-4"
+            (click)="cancelOnboarding()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success rounded-pill px-4"
+            (click)="nextStep()"
+          >
+
+            Próximo Passo
+
+            <i class="bi bi-chevron-right"></i>
+
+          </button>
+
+        </div>
+
       </div>
 
-      <!-- STEP 2 -->      <div *ngIf="currentStep() === 2">
-        <h5 class="fw-bold mb-1">Dados da Propriedade</h5>
-        <p class="text-secondary small mb-4">Localização e área total para análise de elegibilidade.</p>
+      <!-- ================================== -->
+      <!-- ETAPA 2 - DADOS DA PROPRIEDADE      -->
+      <!-- ================================== -->
 
-        <form [formGroup]="stepTwoForm">
-          <label class="form-label fw-bold small">Nome da Propriedade</label>
-          <input type="text" class="form-control mb-3" formControlName="propertyName"
-                 placeholder="Fazenda Esperança"
-                 [class.is-invalid]="step2.propertyName.invalid && step2.propertyName.touched" />
+      <div *ngIf="currentStep() === 2">
 
-          <div class="row">
-            <div class="col-md-8">
-              <label class="form-label fw-bold small">Município</label>
-              <input type="text" class="form-control mb-3" formControlName="city"
-                     placeholder="Ex: Rio Branco"
-                     [class.is-invalid]="step2.city.invalid && step2.city.touched" />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-bold small">UF</label>
-              <input type="text" class="form-control mb-3" formControlName="state"
-                     placeholder="AC" maxlength="2"
-                     [class.is-invalid]="step2.state.invalid && step2.state.touched" />
-            </div>
-          </div>
+        <h5 class="fw-bold mb-1">
+          Dados da Propriedade
+        </h5>
 
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <label class="form-label fw-bold small">Área Total (ha)</label>
-              <input type="number" class="form-control" formControlName="totalArea"
-                     placeholder="500"
-                     [class.is-invalid]="step2.totalArea.invalid && step2.totalArea.touched" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold small">Área Preservada (ha)</label>
-              <input type="number" class="form-control" formControlName="preservedArea"
-                     placeholder="350"
-                     [class.is-invalid]="step2.preservedArea.invalid && step2.preservedArea.touched" />
-            </div>
-          </div>
+        <p class="text-secondary small mb-4">
 
-          <div class="d-flex justify-content-between">
-            <button type="button" class="btn btn-outline-success rounded-pill px-4" (click)="previousStep()">
-              <i class="bi bi-chevron-left"></i> Voltar
-            </button>
-            <button type="button" class="btn btn-success rounded-pill px-4" (click)="nextStep()">
-              Próximo Passo <i class="bi bi-chevron-right"></i>
-            </button>
-          </div>
-        </form>
-      </div>
+          Informe a localização e as principais
+          características da propriedade.
 
-      <!-- STEP 3 -->
-      <div *ngIf="currentStep() === 3">
-        <h5 class="fw-bold mb-1">Documentação (CAR)</h5>
-        <p class="text-secondary small mb-4">O Cadastro Ambiental Rural é obrigatório para validação.</p>
+        </p>
 
-        <form [formGroup]="stepThreeForm">
-          <label class="form-label fw-bold small">Número do Recibo do CAR</label>
-          <input type="text" class="form-control mb-4" formControlName="carNumber"
-                 placeholder="AC-1234567-..."
-                 [class.is-invalid]="step3.carNumber.invalid && step3.carNumber.touched" />
+        <form
+          [formGroup]="stepTwoForm"
+          (ngSubmit)="nextStep()"
+        >
 
-          <label class="upload-box mb-4" for="carFile">
-            <i class="bi bi-cloud-arrow-up-fill fs-2 text-success mb-2"></i>
-            <strong>Fazer upload do CAR (PDF)</strong>
-            <small class="text-secondary">
-              {{ uploadedFileName() ? uploadedFileName() : 'Arraste e solte o arquivo aqui ou clique para selecionar.' }}
-            </small>
-            <input type="file" id="carFile" accept="application/pdf" hidden (change)="onFileSelected($event)" />
+          <!-- NOME -->
+
+          <label class="form-label fw-bold small">
+
+            Nome da propriedade *
+
           </label>
 
-          <div class="d-flex justify-content-between">
-            <button type="button" class="btn btn-outline-success rounded-pill px-4" (click)="previousStep()">
-              <i class="bi bi-chevron-left"></i> Voltar
-            </button>
-            <button type="button" class="btn btn-success rounded-pill px-4" (click)="finish()">
-              Concluir Cadastro
-            </button>
+          <input
+            type="text"
+            class="form-control mb-3"
+            formControlName="propertyName"
+            placeholder="Ex: Fazenda Esperança"
+            maxlength="150"
+            [class.is-invalid]="
+              step2.propertyName.invalid &&
+              step2.propertyName.touched
+            "
+          />
+
+          <!-- MUNICÍPIO E ESTADO -->
+
+          <div class="row">
+
+            <div class="col-md-8">
+
+              <label class="form-label fw-bold small">
+
+                Município *
+
+              </label>
+
+              <input
+                type="text"
+                class="form-control mb-3"
+                formControlName="city"
+                placeholder="Ex: Muritiba"
+                maxlength="100"
+                [class.is-invalid]="
+                  step2.city.invalid &&
+                  step2.city.touched
+                "
+              />
+
+            </div>
+
+            <div class="col-md-4">
+
+              <label class="form-label fw-bold small">
+
+                UF *
+
+              </label>
+
+              <select
+                class="form-select mb-3"
+                formControlName="state"
+                [class.is-invalid]="
+                  step2.state.invalid &&
+                  step2.state.touched
+                "
+              >
+
+                <option value="">
+                  Selecione
+                </option>
+
+                <option
+                  *ngFor="let estado of estados"
+                  [value]="estado"
+                >
+
+                  {{ estado }}
+
+                </option>
+
+              </select>
+
+            </div>
+
           </div>
+
+          <!-- ÁREAS -->
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label fw-bold small">
+
+                Área total (ha) *
+
+              </label>
+
+              <input
+                type="number"
+                class="form-control"
+                formControlName="totalArea"
+                min="0.01"
+                step="0.01"
+                placeholder="150"
+                [class.is-invalid]="
+                  step2.totalArea.invalid &&
+                  step2.totalArea.touched
+                "
+              />
+
+            </div>
+
+            <div class="col-md-6 mb-3">
+
+              <label class="form-label fw-bold small">
+
+                Área preservada (ha) *
+
+              </label>
+
+              <input
+                type="number"
+                class="form-control"
+                formControlName="preservedArea"
+                min="0"
+                step="0.01"
+                placeholder="75"
+                [class.is-invalid]="
+                  step2.preservedArea.invalid &&
+                  step2.preservedArea.touched
+                "
+              />
+
+            </div>
+
+          </div>
+
+          <!-- TIPO DE PROPRIEDADE -->
+
+          <label class="form-label fw-bold small">
+
+            Tipo de propriedade
+
+          </label>
+
+          <select
+            class="form-select mb-3"
+            formControlName="propertyType"
+          >
+
+            <option value="">
+              Selecione (opcional)
+            </option>
+
+            <option
+              *ngFor="let tipo of tiposPropriedade"
+              [value]="tipo"
+            >
+
+              {{ tipo }}
+
+            </option>
+
+          </select>
+
+          <!-- VEGETAÇÃO -->
+
+          <label class="form-label fw-bold small">
+
+            Bioma / Vegetação predominante
+
+          </label>
+
+          <select
+            class="form-select mb-4"
+            formControlName="vegetationType"
+          >
+
+            <option value="">
+              Selecione (opcional)
+            </option>
+
+            <option
+              *ngFor="let tipo of tiposVegetacao"
+              [value]="tipo"
+            >
+
+              {{ tipo }}
+
+            </option>
+
+          </select>
+
+          <p class="small text-secondary">
+
+            * Campos obrigatórios
+
+          </p>
+
+          <!-- NAVEGAÇÃO -->
+
+          <div class="d-flex justify-content-between gap-2">
+
+            <button
+              type="button"
+              class="btn btn-outline-success rounded-pill px-4"
+              (click)="previousStep()"
+            >
+
+              <i class="bi bi-chevron-left"></i>
+
+              Voltar
+
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-success rounded-pill px-4"
+            >
+
+              Próximo Passo
+
+              <i class="bi bi-chevron-right"></i>
+
+            </button>
+
+          </div>
+
         </form>
+
+      </div>
+
+      <!-- ================================== -->
+      <!-- ETAPA 3 - CONFIRMAÇÃO DO CADASTRO   -->
+      <!-- ================================== -->
+
+      <div *ngIf="currentStep() === 3">
+
+        <div class="text-center mb-4">
+
+          <i
+            class="bi bi-clipboard2-check text-success"
+            style="font-size: 3rem;"
+          ></i>
+
+          <h5 class="fw-bold mt-3 mb-1">
+
+            Confirme os dados
+
+          </h5>
+
+          <p class="text-secondary small">
+
+            Revise as informações antes de concluir.
+
+          </p>
+
+        </div>
+
+        <!-- RESUMO DA PROPRIEDADE -->
+
+        <div class="bg-light rounded-3 p-3 mb-4">
+
+          <p class="mb-2">
+
+            <strong>Responsável:</strong>
+
+            {{ currentUser()?.name }}
+
+          </p>
+
+          <p class="mb-2">
+
+            <strong>Propriedade:</strong>
+
+            {{ step2.propertyName.value }}
+
+          </p>
+
+          <p class="mb-2">
+
+            <strong>Localização:</strong>
+
+            {{ step2.city.value }} -
+            {{ step2.state.value }}
+
+          </p>
+
+          <hr />
+
+          <p class="mb-2">
+
+            <strong>Área total:</strong>
+
+            {{ step2.totalArea.value | number }} ha
+
+          </p>
+
+          <p class="mb-2">
+
+            <strong>Área preservada:</strong>
+
+            {{ step2.preservedArea.value | number }} ha
+
+          </p>
+
+          <p class="mb-2">
+
+            <strong>Tipo de propriedade:</strong>
+
+            {{
+              step2.propertyType.value ||
+              'Não informado'
+            }}
+
+          </p>
+
+          <p class="mb-0">
+
+            <strong>Vegetação:</strong>
+
+            {{
+              step2.vegetationType.value ||
+              'Não informada'
+            }}
+
+          </p>
+
+        </div>
+
+        <div class="alert alert-success small">
+
+          <i class="bi bi-info-circle me-2"></i>
+
+          Ao concluir, sua propriedade será
+          cadastrada e ficará disponível
+          no painel do produtor.
+
+        </div>
+
+        <p class="small text-secondary">
+
+          O cadastro não representa
+          uma certificação oficial de carbono.
+
+        </p>
+
+        <!-- CONFIRMAÇÃO FINAL -->
+
+        <div class="d-flex justify-content-between gap-2">
+
+          <button
+            type="button"
+            class="btn btn-outline-success rounded-pill px-4"
+            [disabled]="loading()"
+            (click)="previousStep()"
+          >
+
+            <i class="bi bi-chevron-left"></i>
+
+            Voltar
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success rounded-pill px-4"
+            [disabled]="loading()"
+            (click)="finish()"
+          >
+
+            <span
+              *ngIf="loading()"
+              class="spinner-border spinner-border-sm me-2"
+            ></span>
+
+            <i
+              *ngIf="!loading()"
+              class="bi bi-check-circle me-1"
+            ></i>
+
+            {{
+              loading()
+                ? 'Salvando...'
+                : 'Concluir Cadastro'
+            }}
+
+          </button>
+
+        </div>
+
       </div>
 
     </div>
+
   </div>
+
 </section>
