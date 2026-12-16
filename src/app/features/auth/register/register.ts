@@ -24,15 +24,13 @@ export class Register {
   showPassword = signal(false);
 
   roles: { value: UserRole; label: string }[] = [
-    { value: 'producer', label: 'Produtor Rural' },
-    { value: 'cooperative', label: 'Cooperativa' },
-    { value: 'consultant', label: 'Consultoria Ambiental' },
+    { value: 'producer', label: 'Produtor Rural' }
   ];
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
     role: ['producer' as UserRole, [Validators.required]],
     acceptedTerms: [false, [Validators.requiredTrue]],
   });

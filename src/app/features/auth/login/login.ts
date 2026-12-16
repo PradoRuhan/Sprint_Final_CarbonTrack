@@ -69,12 +69,16 @@ export class Login {
 
  selectedDemo = signal<'producer' | 'admin' | null>(null);
 
-  fillDemo(role: 'producer' | 'admin'): void {
-    this.selectedDemo.set(role);
-    if (role === 'producer') {
-      this.form.patchValue({ email: 'produtor@carbontrack.com', password: '123456' });
-    } else {
-      this.form.patchValue({ email: 'admin@carbontrack.com', password: '123456' });
-    }
+  
+fillDemo(role: 'producer' | 'admin'): void {
+  this.selectedDemo.set(role);
+
+  this.form.patchValue({
+    email: role === 'admin'
+      ? 'admin@carbontrack.local'
+      : 'produtor.teste@carbontrack.local',
+
+    password: ''
+    });
   }
 }
