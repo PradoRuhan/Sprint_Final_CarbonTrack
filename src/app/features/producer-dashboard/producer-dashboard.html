@@ -1,268 +1,874 @@
-<div class="dashboard-layout" *ngIf="producer$ | async as producer">
 
-<div class="dashboard-layout" *ngIf="producer$ | async as producer">
+<div class="dashboard-layout">
 
   <!-- OVERLAY -->
-  <div class="sidebar-overlay" *ngIf="sidebarOpen()" (click)="toggleSidebar()"></div>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" [class.sidebar-open]="sidebarOpen()">
+  <div
+    class="sidebar-overlay"
+    *ngIf="sidebarOpen()"
+    (click)="toggleSidebar()"
+  ></div>
+
+  <!-- MENU LATERAL -->
+
+  <aside
+    class="sidebar"
+    [class.sidebar-open]="sidebarOpen()"
+  >
+
     <div class="sidebar-brand">
+
       <div class="d-flex align-items-center gap-2">
+
         <span class="brand-icon">🌱</span>
+
         <div>
           <div class="fw-bold">CarbonTrack</div>
-          <small class="text-uppercase text-secondary">Produtor</small>
+          <small class="text-uppercase text-secondary">
+            Produtor
+          </small>
         </div>
+
       </div>
-      <button class="sidebar-close-btn" (click)="toggleSidebar()">
+
+      <button
+        class="sidebar-close-btn"
+        (click)="toggleSidebar()"
+        aria-label="Fechar menu"
+      >
         <i class="bi bi-x-lg"></i>
       </button>
+
     </div>
 
     <nav class="sidebar-nav">
-      <button class="nav-item" [class.active]="activeMenu === 'overview'" (click)="setMenu('overview')">
-        <i class="bi bi-grid-fill"></i> Visão Geral
+
+      <button
+        class="nav-item"
+        [class.active]="activeMenu === 'overview'"
+        (click)="setMenu('overview')"
+      >
+        <i class="bi bi-grid-fill"></i>
+        Visão Geral
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'property'" (click)="setMenu('property')">
-        <i class="bi bi-map-fill"></i> Propriedade
+
+      <button
+        class="nav-item"
+        [class.active]="activeMenu === 'property'"
+        (click)="setMenu('property')"
+      >
+        <i class="bi bi-map-fill"></i>
+        Propriedades
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'documents'" (click)="setMenu('documents')">
-        <i class="bi bi-file-earmark-text-fill"></i> Documentos
+
+      <a routerLink="/onboarding" class="nav-item">
+        <i class="bi bi-plus-circle-fill"></i>
+        Nova Propriedade
+      </a>
+
+      <button
+        class="nav-item"
+        [class.active]="activeMenu === 'projects'"
+        (click)="setMenu('projects')"
+      >
+        <i class="bi bi-clipboard-check-fill"></i>
+        Projetos Ambientais
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'notifications'" (click)="setMenu('notifications')">
-        <i class="bi bi-bell-fill"></i> Notificações
+
+      <button
+        class="nav-item"
+        [class.active]="activeMenu === 'simulations'"
+        (click)="setMenu('simulations')"
+      >
+        <i class="bi bi-calculator-fill"></i>
+        Simulações
       </button>
+
     </nav>
 
     <div class="sidebar-footer">
-      <a routerLink="/" class="nav-item">
-        <i class="bi bi-house-fill"></i> Início
-      </a>
-      <button class="nav-item" (click)="setMenu('settings')">
-        <i class="bi bi-gear-fill"></i> Configurações
-      </button>
-      <button class="nav-item text-danger" (click)="logout()">
-        <i class="bi bi-box-arrow-right"></i> Sair
-      </button>
-    </div>
 
-    <div class="support-card">
-      <div class="support-icon"><i class="bi bi-headset"></i></div>
-      <p class="fw-bold mb-1">Fale com um especialista</p>
-      <small class="d-block mb-3">Suporte disponível em horário comercial</small>
-      <button class="btn btn-light btn-sm w-100 rounded-pill fw-bold">Abrir chat</button>
+      <a routerLink="/" class="nav-item">
+        <i class="bi bi-house-fill"></i>
+        Início
+      </a>
+
+      <button
+        class="nav-item text-danger"
+        (click)="logout()"
+      >
+        <i class="bi bi-box-arrow-right"></i>
+        Sair
+      </button>
+
     </div>
 
   </aside>
 
-  <!-- MAIN CONTENT -->
+  <!-- CONTEÚDO PRINCIPAL -->
+
   <main class="dashboard-main">
 
-    <!-- TOPBAR -->
+    <!-- CABEÇALHO -->
+
     <header class="dashboard-topbar">
+
       <div class="d-flex align-items-center gap-3">
-        <button class="mobile-menu-btn" (click)="toggleSidebar()">
+
+        <button
+          class="mobile-menu-btn"
+          (click)="toggleSidebar()"
+          aria-label="Abrir menu"
+        >
           <i class="bi bi-list"></i>
         </button>
+
         <div>
-          <h4 class="fw-bold mb-0">Olá, {{ producer.name }} 👋</h4>
-          <small class="text-secondary">{{ producer.propertyName }} · {{ producer.location }}</small>
+
+          <h4 class="fw-bold mb-0">
+            Olá, {{ currentUser()?.name }} 👋
+          </h4>
+
+          <small class="text-secondary">
+            Painel de gestão ambiental
+          </small>
+
         </div>
+
       </div>
+
       <div class="d-flex align-items-center gap-3">
-        <div class="search-box">
-          <i class="bi bi-search"></i>
-          <input type="text" placeholder="Buscar..." />
-        </div>
-        <button class="icon-btn position-relative">
-          <i class="bi bi-bell"></i>
-          <span class="notif-dot"></span>
+
+        <button
+          class="btn btn-outline-success"
+          (click)="carregarDados()"
+          [disabled]="loading()"
+        >
+          <i class="bi bi-arrow-clockwise"></i>
+          Atualizar
         </button>
-        <div class="avatar-circle">{{ producer.name.charAt(0) }}</div>
+
+        <div class="avatar-circle">
+          {{ currentUser()?.name?.charAt(0) }}
+        </div>
+
       </div>
+
     </header>
 
-    <!-- OVERVIEW -->
-    <section *ngIf="activeMenu === 'overview'">
-      <div class="row g-4 mb-4">
-        <!-- Card propriedade -->
-        <div class="col-lg-8">
-          <div class="card property-card border-0 shadow-sm">
-            <div class="property-image" [style.background-image]="'url(' + producer.propertyImageUrl + ')'">
-              <span class="badge bg-success">{{ producer.biome }}</span>
-              <span class="badge bg-dark">{{ producer.cooperativeName }}</span>
-            </div>
-            <div class="p-3">
-              <h5 class="fw-bold mb-0">{{ producer.propertyName }}</h5>
-              <small class="text-secondary">
-                <i class="bi bi-geo-alt-fill"></i> {{ producer.location }} · {{ producer.totalAreaHectares }} ha
-              </small>
-            </div>
+    <!-- CARREGAMENTO -->
 
-            <div class="row g-0 border-top mini-stats">
-              <div class="col-3 mini-stat">
-                <i class="bi bi-bounding-box text-success"></i>
-                <small class="d-block text-secondary">Área elegível</small>
-                <strong>{{ producer.eligibleAreaHectares }} ha</strong>
-              </div>
-              <div class="col-3 mini-stat">
-                <i class="bi bi-tree-fill text-success"></i>
-                <small class="d-block text-secondary">Bioma</small>
-                <strong>{{ producer.biome }}</strong>
-              </div>
-              <div class="col-3 mini-stat">
-                <i class="bi bi-graph-up-arrow text-success"></i>
-                <small class="d-block text-secondary">tCO₂e estimado</small>
-                <strong>{{ producer.estimatedCarbonPotential | number }}</strong>
-              </div>
-              <div class="col-3 mini-stat">
-                <i class="bi bi-clock-fill text-success"></i>
-                <small class="d-block text-secondary">Estágio atual</small>
-                <strong>{{ producer.certificationStage }}</strong>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div
+      *ngIf="loading()"
+      class="text-center py-5"
+    >
 
-        <!-- Card certificação -->
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm h-100 p-4">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-              <h6 class="fw-bold mb-0">Certificação</h6>
-              <span class="badge bg-warning-subtle text-warning-emphasis">Em andamento</span>
-            </div>
-            <h1 class="fw-bold text-success mb-1">{{ producer.certificationProgressPercent }}%</h1>
-            <small class="text-secondary">3 de 7 etapas concluídas</small>
-            <div class="progress my-3" style="height: 8px;">
-              <div class="progress-bar bg-success" [style.width.%]="producer.certificationProgressPercent"></div>
-            </div>
-            <small class="text-secondary">
-              Estimativa de conclusão: {{ producer.estimatedMonthsToComplete }} meses.
-            </small>
-            <small class="fst-italic text-secondary mt-3">
-              Volume de carbono exibido é uma estimativa educacional e não vinculante.
-            </small>
-          </div>
-        </div>
-      </div>
+      <div
+        class="spinner-border text-success"
+        role="status"
+      ></div>
 
-      <div class="row g-4 mb-4">
-        <!-- Timeline -->
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm p-4">
-            <h6 class="fw-bold mb-4">Linha do tempo da certificação</h6>
-            <div class="timeline">
-              <div class="timeline-item" *ngFor="let step of producer.timeline">
-                <div
-                  class="timeline-dot"
-                  [class.done]="step.status === 'completed'"
-                  [class.current]="step.status === 'current'"
+      <p class="text-secondary mt-3">
+        Carregando seus dados...
+      </p>
+
+    </div>
+
+    <!-- FEEDBACK -->
+
+    <div
+      class="alert alert-danger"
+      *ngIf="errorMessage()"
+    >
+      {{ errorMessage() }}
+    </div>
+
+    <div
+      class="alert alert-success"
+      *ngIf="successMessage()"
+    >
+      {{ successMessage() }}
+    </div>
+
+    <ng-container *ngIf="!loading() && dashboard() as dados">
+
+      <!-- VISÃO GERAL -->
+
+      <section *ngIf="activeMenu === 'overview'">
+
+        <div class="row g-4 mb-4">
+
+          <div class="col-lg-8">
+
+            <div
+              class="card property-card border-0 shadow-sm"
+              *ngIf="propriedadeSelecionada() as propriedade; else semPropriedade"
+            >
+
+              <div
+                class="property-image"
+                [style.background-image]="
+                  'url(' + propertyImageUrl + ')'
+                "
+              >
+
+                <span class="badge bg-success">
+                  {{
+                    propriedade.tipoVegetacao ||
+                    'Vegetação não informada'
+                  }}
+                </span>
+
+                <span class="badge bg-dark">
+                  Imagem ilustrativa
+                </span>
+
+              </div>
+
+              <div class="p-3">
+
+                <h5 class="fw-bold mb-1">
+                  {{ propriedade.nome }}
+                </h5>
+
+                <small class="text-secondary">
+
+                  <i class="bi bi-geo-alt-fill"></i>
+
+                  {{ propriedade.municipio }},
+                  {{ propriedade.estado }}
+
+                </small>
+
+                <select
+                  class="form-select mt-3"
+                  [value]="propriedade.id"
+                  (change)="selecionarPropriedade($event)"
                 >
-                  <i class="bi bi-check-lg" *ngIf="step.status === 'completed'"></i>
-                  <i class="bi bi-clock-fill" *ngIf="step.status === 'current'"></i>
-                  <span *ngIf="step.status === 'pending'">{{ step.order }}</span>
-                </div>
-                <div class="timeline-content">
-                  <strong>{{ step.title }}</strong>
-                  <div class="small text-secondary">
-                    {{ step.date ? step.date : (step.status === 'current' ? 'Em andamento' : 'Aguardando') }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Monitoramento Satelital -->
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm h-100 overflow-hidden">
-            <div class="satellite-image">
-              <span class="live-badge"><i class="bi bi-circle-fill"></i> AO VIVO</span>
-            </div>
-            <div class="p-3">
-              <h6 class="fw-bold mb-3">Monitoramento Satelital</h6>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="text-secondary small">NDVI médio</span>
-                <strong>{{ producer.satellite.ndviAverage }}</strong>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="text-secondary small">Cobertura vegetal</span>
-                <strong>{{ producer.satellite.vegetationCoverPercent }}%</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span class="text-secondary small">Alertas ativos</span>
-                <strong>{{ producer.satellite.activeAlerts }}</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+                  <option
+                    *ngFor="let p of propriedades()"
+                    [value]="p.id"
+                  >
+                    {{ p.nome }}
+                  </option>
 
-      <div class="row g-4 mb-4">
-        <!-- Documentos -->
-        <div class="col-lg-6">
-          <div class="card border-0 shadow-sm p-4 h-100">
-            <div class="d-flex justify-content-between mb-3">
-              <h6 class="fw-bold mb-0">Documentos</h6>
-              <a href="javascript:void(0)" class="small text-success fw-bold" (click)="setMenu('documents')">
-                Ver todos <i class="bi bi-arrow-up-right"></i>
-              </a>
-            </div>
-            <div class="document-row" *ngFor="let doc of producer.documents">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-file-earmark-text text-secondary"></i>
-                <span>{{ doc.name }}</span>
+                </select>
+
               </div>
-              <span class="badge-status" [ngClass]="statusBadgeClass(doc.status)">
-                {{ doc.status | titlecase }}
+
+              <div class="row g-0 border-top mini-stats">
+
+                <div class="col-6 mini-stat">
+
+                  <i class="bi bi-map text-success"></i>
+
+                  <small class="d-block text-secondary">
+                    Área total
+                  </small>
+
+                  <strong>
+                    {{ propriedade.areaTotal | number }} ha
+                  </strong>
+
+                </div>
+
+                <div class="col-6 mini-stat">
+
+                  <i class="bi bi-tree-fill text-success"></i>
+
+                  <small class="d-block text-secondary">
+                    Área de conservação
+                  </small>
+
+                  <strong>
+                    {{ propriedade.areaConservacao | number }} ha
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <ng-template #semPropriedade>
+
+              <div class="card border-0 shadow-sm p-5 text-center">
+
+                <i class="bi bi-map fs-1 text-success"></i>
+
+                <h5 class="fw-bold mt-3">
+                  Cadastre sua primeira propriedade
+                </h5>
+
+                <p class="text-secondary">
+                  Você ainda não possui
+                  propriedades cadastradas.
+                </p>
+
+                <a
+                  routerLink="/onboarding"
+                  class="btn btn-success rounded-pill"
+                >
+                  <i class="bi bi-plus-circle"></i>
+                  Cadastrar Propriedade
+                </a>
+
+              </div>
+
+            </ng-template>
+
+          </div>
+
+          <!-- POTENCIAL DE CARBONO -->
+
+          <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100 p-4">
+
+              <h6 class="fw-bold mb-3">
+                Potencial anual estimado
+              </h6>
+
+              <i class="bi bi-leaf fs-2 text-success"></i>
+
+              <h1 class="fw-bold text-success mt-3">
+
+                {{ dados.potencialAnualEstimado | number }}
+
+              </h1>
+
+              <span class="text-secondary">
+                tCO₂e/ano
               </span>
+
+              <hr />
+
+              <p class="small text-secondary">
+
+                Estimativa consolidada das últimas
+                simulações das propriedades ativas.
+
+              </p>
+
+              <small class="text-secondary fst-italic">
+
+                Valor educacional, sem validade
+                de certificação ambiental.
+
+              </small>
+
             </div>
-            <button class="btn btn-outline-success rounded-3 mt-2">
-              <i class="bi bi-upload"></i> Enviar novo documento
-            </button>
+
           </div>
+
         </div>
 
-        <!-- Ações rápidas -->
-        <div class="col-lg-6">
-          <div class="card border-0 shadow-sm p-4 h-100">
-            <h6 class="fw-bold mb-3">Ações rápidas</h6>
-            <button class="quick-action">
-              <i class="bi bi-calendar-event text-success"></i> Agendar visita técnica
-            </button>
-            <button class="quick-action">
-              <i class="bi bi-chat-dots text-success"></i> Falar com consultor
-            </button>
-            <button class="quick-action">
-              <i class="bi bi-file-earmark-arrow-down text-success"></i> Solicitar relatório
-            </button>
-            <button class="quick-action">
-              <i class="bi bi-graph-up-arrow text-success"></i> Ver estimativa de crédito
-            </button>
-          </div>
-        </div>
-      </div>
+        <!-- INDICADORES REAIS -->
 
-      <!-- Atividades recentes -->
-      <div class="card border-0 shadow-sm p-4">
-        <h6 class="fw-bold mb-3">Atividades recentes</h6>
-        <div class="activity-row" *ngFor="let activity of producer.activities">
-          <span class="activity-dot"></span>
-          <div class="flex-grow-1">
-            <strong>{{ activity.title }}</strong>
-            <div class="small text-secondary">{{ activity.description }}</div>
-          </div>
-          <small class="text-secondary">{{ activity.timeAgo }}</small>
-        </div>
-      </div>
-    </section>
+        <div class="row g-3 mb-4">
 
-    <!-- Placeholder para outras seções -->
-    <section *ngIf="activeMenu !== 'overview'" class="card border-0 shadow-sm p-5 text-center">
-      <i class="bi bi-tools fs-1 text-secondary mb-3"></i>
-      <h5>Seção "{{ activeMenu }}" em construção</h5>
-      <p class="text-secondary">Essa área será detalhada em uma próxima etapa do projeto.</p>
-    </section>
+          <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm p-3">
+
+              <i class="bi bi-map fs-4 text-success"></i>
+
+              <small class="text-secondary">
+                Propriedades
+              </small>
+
+              <h2 class="fw-bold mb-0">
+                {{ dados.totalPropriedades }}
+              </h2>
+
+            </div>
+
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm p-3">
+
+              <i class="bi bi-tree fs-4 text-success"></i>
+
+              <small class="text-secondary">
+                Área de conservação
+              </small>
+
+              <h2 class="fw-bold mb-0">
+                {{ dados.areaConservacao | number }} ha
+              </h2>
+
+            </div>
+
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm p-3">
+
+              <i class="bi bi-clipboard-check fs-4 text-success"></i>
+
+              <small class="text-secondary">
+                Projetos ambientais
+              </small>
+
+              <h2 class="fw-bold mb-0">
+                {{ dados.totalProjetos }}
+              </h2>
+
+            </div>
+
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm p-3">
+
+              <i class="bi bi-calculator fs-4 text-success"></i>
+
+              <small class="text-secondary">
+                Simulações salvas
+              </small>
+
+              <h2 class="fw-bold mb-0">
+                {{ dados.totalSimulacoes }}
+              </h2>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ANDAMENTO DOS PROJETOS -->
+
+        <div class="row g-4 mb-4">
+
+          <div class="col-md-8">
+
+            <div class="card border-0 shadow-sm p-4">
+
+              <h6 class="fw-bold mb-4">
+                Andamento dos projetos
+              </h6>
+
+              <div class="d-flex justify-content-between mb-3">
+
+                <span>Em análise</span>
+
+                <strong class="text-primary">
+                  {{ dados.projetosEmAnalise }}
+                </strong>
+
+              </div>
+
+              <div class="d-flex justify-content-between mb-3">
+
+                <span>Com pendências</span>
+
+                <strong class="text-warning">
+                  {{ dados.projetosComPendencias }}
+                </strong>
+
+              </div>
+
+              <div class="d-flex justify-content-between">
+
+                <span>Aptos para próxima etapa</span>
+
+                <strong class="text-success">
+                  {{ dados.projetosAptos }}
+                </strong>
+
+              </div>
+
+              <button
+                class="btn btn-outline-success mt-4"
+                (click)="setMenu('projects')"
+              >
+                Ver projetos
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="col-md-4">
+
+            <div class="card border-0 shadow-sm p-4 h-100">
+
+              <h6 class="fw-bold mb-3">
+                Ações rápidas
+              </h6>
+
+              <a
+                routerLink="/onboarding"
+                class="quick-action text-decoration-none text-dark"
+              >
+                <i class="bi bi-plus-circle text-success"></i>
+                Cadastrar propriedade
+              </a>
+
+              <button
+                class="quick-action"
+                (click)="setMenu('property')"
+              >
+                <i class="bi bi-map text-success"></i>
+                Minhas propriedades
+              </button>
+
+              <button
+                class="quick-action"
+                (click)="setMenu('simulations')"
+              >
+                <i class="bi bi-calculator text-success"></i>
+                Histórico de simulações
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- LISTAGEM DE PROPRIEDADES -->
+
+      <section *ngIf="activeMenu === 'property'">
+
+        <app-gestao-produtor
+          modo="property"
+          [propriedades]="propriedades()"
+          (atualizado)="onOperacaoConcluida($event)"
+        ></app-gestao-produtor>
+
+        <div class="card border-0 shadow-sm p-4">
+
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+            <h5 class="fw-bold mb-0">
+              Minhas propriedades
+            </h5>
+
+            <a
+              routerLink="/onboarding"
+              class="btn btn-success"
+            >
+              <i class="bi bi-plus-circle"></i>
+              Nova propriedade
+            </a>
+
+          </div>
+
+          <p
+            *ngIf="propriedades().length === 0"
+            class="text-secondary"
+          >
+            Nenhuma propriedade cadastrada.
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="table align-middle">
+
+              <thead>
+
+                <tr>
+                  <th>Propriedade</th>
+                  <th>Localização</th>
+                  <th>Área total</th>
+                  <th>Conservação</th>
+                  <th>Vegetação</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let p of propriedades()">
+
+                  <td class="fw-bold">{{ p.nome }}</td>
+
+                  <td>{{ p.municipio }}, {{ p.estado }}</td>
+
+                  <td>{{ p.areaTotal | number }} ha</td>
+
+                  <td>{{ p.areaConservacao | number }} ha</td>
+
+                  <td>{{ p.tipoVegetacao || 'Não informada' }}</td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- PROJETOS AMBIENTAIS -->
+
+      <section *ngIf="activeMenu === 'projects'">
+
+        <app-gestao-produtor
+          modo="projects"
+          [propriedades]="propriedades()"
+          (atualizado)="onOperacaoConcluida($event)"
+        ></app-gestao-produtor>
+
+        <div class="card border-0 shadow-sm p-4 mb-4">
+
+          <h5 class="fw-bold mb-4">
+            Meus projetos ambientais
+          </h5>
+
+          <p
+            class="text-secondary"
+            *ngIf="projetos().length === 0"
+          >
+            Nenhum projeto cadastrado.
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="table align-middle">
+
+              <thead>
+
+                <tr>
+                  <th>Projeto</th>
+                  <th>Propriedade</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let p of projetos()">
+
+                  <td>{{ p.nome }}</td>
+
+                  <td>{{ p.propriedade }}</td>
+
+                  <td>
+
+                    <span
+                      class="badge-status"
+                      [ngClass]="statusBadgeClass(p.status)"
+                    >
+                      {{ statusLabel(p.status) }}
+                    </span>
+
+                  </td>
+
+                  <td>
+
+                    <button
+                      class="btn btn-outline-success btn-sm me-2 mb-1"
+                      (click)="abrirHistorico(p)"
+                    >
+                      Histórico
+                    </button>
+
+                    <button
+                      *ngIf="p.status === 1 || p.status === 4"
+                      class="btn btn-success btn-sm mb-1"
+                      [disabled]="enviandoProjeto() !== null"
+                      (click)="enviarProjeto(p)"
+                    >
+                      {{
+                        enviandoProjeto() === p.id
+                          ? 'Enviando...'
+                          : 'Enviar para análise'
+                      }}
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <!-- HISTÓRICO REAL -->
+
+        <div
+          class="card border-0 shadow-sm p-4"
+          *ngIf="projetoSelecionado() as projeto"
+        >
+
+          <div class="d-flex justify-content-between mb-4">
+
+            <h6 class="fw-bold">
+              Histórico: {{ projeto.nome }}
+            </h6>
+
+            <button
+              class="btn-close"
+              aria-label="Fechar histórico"
+              (click)="fecharHistorico()"
+            ></button>
+
+          </div>
+
+          <p
+            class="text-secondary"
+            *ngIf="historicoLoading()"
+          >
+            Carregando histórico...
+          </p>
+
+          <div
+            *ngIf="historicoErro()"
+            class="alert alert-danger"
+          >
+            {{ historicoErro() }}
+          </div>
+
+          <p
+            *ngIf="
+              !historicoLoading() &&
+              !historicoErro() &&
+              historico().length === 0
+            "
+            class="text-secondary"
+          >
+            Nenhuma alteração de status registrada.
+          </p>
+
+          <div class="timeline">
+
+            <div
+              class="timeline-item"
+              *ngFor="let h of historico()"
+            >
+
+              <div class="timeline-dot done">
+                <i class="bi bi-check-lg"></i>
+              </div>
+
+              <div class="timeline-content">
+
+                <strong>
+                  {{ statusLabel(h.statusAnterior) }}
+                  →
+                  {{ statusLabel(h.statusNovo) }}
+                </strong>
+
+                <p class="small mb-1">
+                  {{ h.observacao }}
+                </p>
+
+                <small class="text-secondary">
+
+                  {{ h.responsavel }} ·
+
+                  {{ h.criadoEm | date:'dd/MM/yyyy HH:mm' }}
+
+                </small>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- HISTÓRICO DE SIMULAÇÕES -->
+
+      <section *ngIf="activeMenu === 'simulations'">
+
+        <app-gestao-produtor
+          modo="simulations"
+          [propriedades]="propriedades()"
+          (atualizado)="onOperacaoConcluida($event)"
+        ></app-gestao-produtor>
+
+        <div class="card border-0 shadow-sm p-4">
+
+          <h5 class="fw-bold mb-4">
+            Histórico de simulações
+          </h5>
+
+          <p
+            class="text-secondary"
+            *ngIf="simulacoes().length === 0"
+          >
+            Nenhuma simulação armazenada.
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="table align-middle">
+
+              <thead>
+
+                <tr>
+                  <th>Propriedade</th>
+                  <th>Área considerada</th>
+                  <th>Período</th>
+                  <th>Estimativa acumulada</th>
+                  <th>Data</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let s of simulacoes()">
+
+                  <td>{{ s.propriedade }}</td>
+
+                  <td>{{ s.areaConsiderada | number }} ha</td>
+
+                  <td>{{ s.periodoAnos }} anos</td>
+
+                  <td class="text-success fw-bold">
+                    {{ s.carbonoEstimado | number }} tCO₂e
+                  </td>
+
+                  <td>
+                    {{ s.criadoEm | date:'dd/MM/yyyy' }}
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <small class="text-secondary fst-italic">
+
+            As simulações utilizam uma metodologia
+            educacional simplificada e não representam
+            créditos de carbono certificados.
+
+          </small>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
   </main>
+
 </div>

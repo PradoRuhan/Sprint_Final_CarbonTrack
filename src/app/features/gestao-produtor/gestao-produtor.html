@@ -1,0 +1,615 @@
+
+<!-- MENSAGEM DE ERRO -->
+
+<div
+  class="alert alert-danger mb-3"
+  role="alert"
+  *ngIf="errorMessage()"
+>
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  {{ errorMessage() }}
+</div>
+
+<!-- ======================================== -->
+<!-- GERENCIAMENTO DE PROPRIEDADES             -->
+<!-- ======================================== -->
+
+<div
+  *ngIf="modo() === 'property'"
+  class="card border-0 shadow-sm p-4 mb-4"
+>
+
+  <h5 class="fw-bold mb-3">
+
+    <i class="bi bi-pencil-square text-success me-2"></i>
+
+    Gerenciar propriedade
+
+  </h5>
+
+  <label class="form-label">
+    Selecione a propriedade
+  </label>
+
+  <select
+    class="form-select mb-3"
+    [value]="propriedadeEdicaoId() ?? ''"
+    (change)="selecionarEdicao($event)"
+    [disabled]="loading()"
+  >
+
+    <option value="">
+      Selecione
+    </option>
+
+    <option
+      *ngFor="let p of propriedades()"
+      [value]="p.id"
+    >
+
+      {{ p.nome }}
+
+    </option>
+
+  </select>
+
+  <div
+    *ngIf="propriedades().length === 0"
+    class="alert alert-info small mb-0"
+  >
+
+    Nenhuma propriedade cadastrada.
+
+    <a routerLink="/onboarding">
+      Cadastrar propriedade
+    </a>
+
+  </div>
+
+  <form
+    *ngIf="propriedadeEdicaoId() !== null"
+    [formGroup]="propriedadeForm"
+    (ngSubmit)="salvarPropriedade()"
+  >
+
+    <fieldset [disabled]="loading()">
+
+      <label class="form-label fw-bold small">
+        Nome da propriedade
+      </label>
+
+      <input
+        type="text"
+        class="form-control mb-3"
+        formControlName="nome"
+      />
+
+      <div class="row">
+
+        <div class="col-md-8 mb-3">
+
+          <label class="form-label fw-bold small">
+            Município
+          </label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="municipio"
+          />
+
+        </div>
+
+        <div class="col-md-4 mb-3">
+
+          <label class="form-label fw-bold small">
+            UF
+          </label>
+
+          <select
+            class="form-select"
+            formControlName="estado"
+          >
+
+            <option value="">Selecione</option>
+
+            <option
+              *ngFor="let uf of estados"
+              [value]="uf"
+            >
+
+              {{ uf }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+          <label class="form-label fw-bold small">
+            Área total (ha)
+          </label>
+
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            class="form-control"
+            formControlName="areaTotal"
+          />
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+          <label class="form-label fw-bold small">
+            Área de conservação (ha)
+          </label>
+
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            class="form-control"
+            formControlName="areaConservacao"
+          />
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+          <label class="form-label fw-bold small">
+            Tipo de propriedade
+          </label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="tipoPropriedade"
+            maxlength="100"
+          />
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+          <label class="form-label fw-bold small">
+            Tipo de vegetação
+          </label>
+
+          <input
+            type="text"
+            class="form-control"
+            formControlName="tipoVegetacao"
+            maxlength="100"
+          />
+
+        </div>
+
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+
+        <button
+          type="submit"
+          class="btn btn-success rounded-pill px-4"
+        >
+
+          <i class="bi bi-check-circle me-1"></i>
+
+          Salvar alterações
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-danger rounded-pill px-4"
+          (click)="desativarPropriedade()"
+        >
+
+          <i class="bi bi-trash me-1"></i>
+
+          Desativar propriedade
+
+        </button>
+
+      </div>
+
+    </fieldset>
+
+  </form>
+
+</div>
+
+<!-- ======================================== -->
+<!-- CADASTRO DE PROJETOS AMBIENTAIS           -->
+<!-- ======================================== -->
+
+<div
+  *ngIf="modo() === 'projects'"
+  class="card border-0 shadow-sm p-4 mb-4"
+>
+
+  <h5 class="fw-bold mb-1">
+
+    <i class="bi bi-clipboard-plus text-success me-2"></i>
+
+    Novo projeto ambiental
+
+  </h5>
+
+  <p class="text-secondary small mb-4">
+
+    Vincule um projeto a uma das suas propriedades.
+
+  </p>
+
+  <div
+    *ngIf="propriedades().length === 0"
+    class="alert alert-info mb-0"
+  >
+
+    Cadastre uma propriedade antes de iniciar um projeto.
+
+    <a routerLink="/onboarding">
+      Cadastrar agora
+    </a>
+
+  </div>
+
+  <form
+    *ngIf="propriedades().length > 0"
+    [formGroup]="projetoForm"
+    (ngSubmit)="criarProjeto()"
+  >
+
+    <fieldset [disabled]="loading()">
+
+      <label class="form-label fw-bold small">
+        Propriedade *
+      </label>
+
+      <select
+        class="form-select mb-3"
+        formControlName="propriedadeId"
+      >
+
+        <option [ngValue]="0">
+          Selecione
+        </option>
+
+        <option
+          *ngFor="let p of propriedades()"
+          [ngValue]="p.id"
+        >
+
+          {{ p.nome }}
+
+        </option>
+
+      </select>
+
+      <label class="form-label fw-bold small">
+
+        Nome do projeto *
+
+      </label>
+
+      <input
+        type="text"
+        class="form-control mb-3"
+        formControlName="nome"
+        placeholder="Ex: Projeto Mata Verde"
+        maxlength="150"
+      />
+
+      <label class="form-label fw-bold small">
+
+        Categoria *
+
+      </label>
+
+      <select
+        class="form-select mb-3"
+        formControlName="categoria"
+      >
+
+        <option value="">
+          Selecione
+        </option>
+
+        <option
+          *ngFor="let categoria of categorias"
+          [value]="categoria"
+        >
+
+          {{ categoria }}
+
+        </option>
+
+      </select>
+
+      <label class="form-label fw-bold small">
+
+        Descrição
+
+      </label>
+
+      <textarea
+        class="form-control mb-4"
+        rows="4"
+        maxlength="2000"
+        formControlName="descricao"
+        placeholder="Descreva os objetivos ambientais do projeto."
+      ></textarea>
+
+      <button
+        type="submit"
+        class="btn btn-success rounded-pill px-4"
+      >
+
+        <i class="bi bi-plus-circle me-1"></i>
+
+        Cadastrar projeto
+
+      </button>
+
+    </fieldset>
+
+  </form>
+
+</div>
+
+<!-- ======================================== -->
+<!-- SIMULADOR DE CARBONO                      -->
+<!-- ======================================== -->
+
+<div
+  *ngIf="modo() === 'simulations'"
+  class="card border-0 shadow-sm p-4 mb-4"
+>
+
+  <h5 class="fw-bold mb-1">
+
+    <i class="bi bi-calculator text-success me-2"></i>
+
+    Simulador de carbono
+
+  </h5>
+
+  <p class="text-secondary small mb-3">
+
+    Estime o potencial de captura de carbono
+    de uma propriedade cadastrada.
+
+  </p>
+
+  <div
+    *ngIf="propriedades().length === 0"
+    class="alert alert-info mb-0"
+  >
+
+    Cadastre uma propriedade antes de salvar simulações.
+
+    <a routerLink="/onboarding">
+      Cadastrar propriedade
+    </a>
+
+  </div>
+
+  <form
+    *ngIf="propriedades().length > 0"
+    [formGroup]="simulacaoForm"
+    (ngSubmit)="calcular()"
+  >
+
+    <fieldset [disabled]="loading()">
+
+      <label class="form-label fw-bold small">
+
+        Propriedade
+
+      </label>
+
+      <select
+        class="form-select mb-3"
+        formControlName="propriedadeId"
+      >
+
+        <option [ngValue]="0">
+          Selecione
+        </option>
+
+        <option
+          *ngFor="let p of propriedades()"
+          [ngValue]="p.id"
+        >
+
+          {{ p.nome }} -
+          {{ p.areaConservacao | number }} ha disponíveis
+
+        </option>
+
+      </select>
+
+      <div class="row g-3">
+
+        <div class="col-md-4">
+
+          <label class="form-label fw-bold small">
+
+            Área considerada (ha)
+
+          </label>
+
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            class="form-control"
+            formControlName="areaConsiderada"
+          />
+
+        </div>
+
+        <div class="col-md-4">
+
+          <label class="form-label fw-bold small">
+
+            Fator hipotético de captura
+
+          </label>
+
+          <input
+            type="number"
+            min="0.0001"
+            step="0.0001"
+            class="form-control"
+            formControlName="fatorCaptura"
+          />
+
+          <small class="text-secondary">
+
+            tCO₂e/ha/ano
+
+          </small>
+
+        </div>
+
+        <div class="col-md-4">
+
+          <label class="form-label fw-bold small">
+
+            Período em anos
+
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            class="form-control"
+            formControlName="periodoAnos"
+          />
+
+        </div>
+
+      </div>
+
+      <div class="alert alert-warning small mt-4">
+
+        O fator de captura é hipotético.
+        Esta simulação possui finalidade educacional
+        e não representa créditos certificados.
+
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-success rounded-pill px-4"
+      >
+
+        <i class="bi bi-calculator me-1"></i>
+
+        Calcular potencial
+
+      </button>
+
+    </fieldset>
+
+  </form>
+
+  <!-- RESULTADO CALCULADO PELO ASP.NET -->
+
+  <div
+    *ngIf="resultado() as r"
+    class="border rounded-3 bg-light p-4 mt-4"
+  >
+
+    <small class="text-secondary">
+
+      Potencial acumulado estimado
+
+    </small>
+
+    <h2 class="fw-bold text-success mt-2">
+
+      {{ r.carbonoEstimado | number }} tCO₂e
+
+    </h2>
+
+    <div class="row mt-3">
+
+      <div class="col-6">
+
+        <small class="text-secondary">
+
+          Estimativa anual
+
+        </small>
+
+        <p class="fw-bold">
+
+          {{ r.carbonoAnual | number }} tCO₂e
+
+        </p>
+
+      </div>
+
+      <div class="col-6">
+
+        <small class="text-secondary">
+
+          Período considerado
+
+        </small>
+
+        <p class="fw-bold">
+
+          {{ r.periodoAnos }} anos
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <p class="small text-secondary">
+
+      {{ r.metodologia }}
+
+    </p>
+
+    <button
+      type="button"
+      class="btn btn-outline-success rounded-pill"
+      [disabled]="loading()"
+      (click)="salvarSimulacao()"
+    >
+
+      <i class="bi bi-save me-1"></i>
+
+      Salvar simulação
+
+    </button>
+
+  </div>
+
+</div>
+
+<!-- INDICADOR DE PROCESSAMENTO -->
+
+<div
+  *ngIf="loading()"
+  class="text-center text-success mb-4"
+  role="status"
+>
+
+  <span class="spinner-border spinner-border-sm me-2"></span>
+
+  Processando solicitação...
+
+</div>
