@@ -1,312 +1,823 @@
-<div class="dashboard-layout">
 
-  <!-- OVERLAY -->
-  <div class="sidebar-overlay" *ngIf="sidebarOpen()" (click)="toggleSidebar()"></div>
+<div class="admin-layout">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" [class.sidebar-open]="sidebarOpen()">
+  <!-- MENU LATERAL -->
+
+  @if (sidebarOpen) {
+    <div
+      class="sidebar-overlay"
+      (click)="toggleSidebar()">
+    </div>
+  }
+
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+
     <div class="sidebar-brand">
-      <div class="d-flex align-items-center gap-2">
-        <span class="brand-icon">🌱</span>
-        <div>
-          <div class="fw-bold">CarbonTrack</div>
-          <small class="text-uppercase text-secondary">Admin</small>
-        </div>
+      <i class="bi bi-leaf"></i>
+      <div>
+        <strong>Carbon<span>Track</span></strong>
+        <small>Área administrativa</small>
       </div>
-      <button class="sidebar-close-btn" (click)="toggleSidebar()">
-        <i class="bi bi-x-lg"></i>
-      </button>
     </div>
 
     <nav class="sidebar-nav">
-      <button class="nav-item" [class.active]="activeMenu === 'executive'" (click)="setMenu('executive')">
-        <i class="bi bi-grid-fill"></i> Executive
+
+      <button
+        [class.active]="activeMenu === 'executive'"
+        (click)="setMenu('executive')">
+
+        <i class="bi bi-grid"></i>
+        Visão executiva
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'producers'" (click)="setMenu('producers')">
-        <i class="bi bi-people-fill"></i> Produtores
+
+      <button
+        [class.active]="activeMenu === 'projects'"
+        (click)="setMenu('projects')">
+
+        <i class="bi bi-clipboard-check"></i>
+        Gestão de projetos
+
+        @if (projetosPendentesDeAnalise() > 0) {
+          <span class="menu-count">
+            {{ projetosPendentesDeAnalise() }}
+          </span>
+        }
+
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'analytics'" (click)="setMenu('analytics')">
-        <i class="bi bi-bar-chart-line-fill"></i> Analytics
+
+      <button
+        [class.active]="activeMenu === 'users'"
+        (click)="setMenu('users')">
+
+        <i class="bi bi-people"></i>
+        Usuários
       </button>
-      <button class="nav-item" [class.active]="activeMenu === 'validation'" (click)="setMenu('validation')">
-        <i class="bi bi-shield-check"></i> Validação
-      </button>
+
     </nav>
 
-    <div class="sidebar-footer">
-      <a routerLink="/" class="nav-item">
-        <i class="bi bi-house-fill"></i> Início
-      </a>
-      <button class="nav-item" (click)="setMenu('settings')">
-        <i class="bi bi-gear-fill"></i> Configurações
+    <div class="sidebar-bottom">
+
+      <div class="sidebar-user">
+        <strong>{{ currentUser()?.name || 'Administrador' }}</strong>
+        <small>Perfil administrativo</small>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        Sair da plataforma
       </button>
-      <button class="nav-item text-danger" (click)="logout()">
-        <i class="bi bi-box-arrow-right"></i> Sair
-      </button>
+
     </div>
 
-    <div class="support-card">
-      <div class="support-icon"><i class="bi bi-headset"></i></div>
-      <p class="fw-bold mb-1">Fale com um especialista</p>
-      <small class="d-block mb-3">Suporte disponível em horário comercial</small>
-      <button class="btn btn-light btn-sm w-100 rounded-pill fw-bold">Abrir chat</button>
-    </div>
   </aside>
 
-  <!-- MAIN -->
-  <main class="dashboard-main">
+  <!-- CONTEÚDO PRINCIPAL -->
 
-    <header class="dashboard-topbar">
-      <div class="d-flex align-items-center gap-3">
-        <button class="mobile-menu-btn" (click)="toggleSidebar()">
+  <main class="admin-main">
+
+    <header class="admin-header">
+
+      <div class="header-leading">
+
+        <button
+          class="menu-toggle"
+          aria-label="Abrir menu"
+          [attr.aria-expanded]="sidebarOpen"
+          (click)="toggleSidebar()">
+
           <i class="bi bi-list"></i>
         </button>
+
         <div>
-          <h4 class="fw-bold mb-0">Executive Dashboard</h4>
-          <small class="text-secondary">Visão consolidada da operação nacional</small>
+
+          <h1>Olá, {{ currentUser()?.name || 'Administrador' }}</h1>
+
+          <p>Painel administrativo CarbonTrack</p>
+
         </div>
+
       </div>
-      <div class="d-flex align-items-center gap-3">
-        <div class="search-box">
-          <i class="bi bi-search"></i>
-          <input type="text" placeholder="Buscar..." />
-        </div>
-        <button class="icon-btn position-relative">
-          <i class="bi bi-bell"></i>
-          <span class="notif-dot"></span>
+
+      <div class="header-actions">
+
+        <button
+          class="button-outline"
+          [disabled]="carregando() || salvando()"
+          (click)="carregarDados()">
+
+          <i class="bi bi-arrow-clockwise"></i>
+          {{ carregando() ? 'Atualizando...' : 'Atualizar' }}
         </button>
-        <div class="avatar-circle">{{ currentUser()?.name?.charAt(0) }}</div>
+
+        <div class="avatar">
+          {{ (currentUser()?.name || 'A').charAt(0).toUpperCase() }}
+        </div>
+
       </div>
+
     </header>
 
-    <!-- EXECUTIVE -->
-    <section *ngIf="activeMenu === 'executive' && stats() as s">
+    <!-- FEEDBACK E CARREGAMENTO -->
 
-      <div class="row g-4 mb-4">
-        <div class="col-md-3">
-          <div class="card stat-card border-0 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-              <i class="bi bi-people-fill stat-icon"></i>
-              <span class="growth-badge" [class.negative]="s.producersGrowthPercent < 0">
-                <i class="bi" [ngClass]="s.producersGrowthPercent >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
-                {{ s.producersGrowthPercent }}%
-              </span>
-            </div>
-            <h2 class="fw-bold mt-3 mb-0">{{ s.totalProducers | number }}</h2>
-            <small class="text-secondary">Produtores</small>
-          </div>
-        </div>
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
 
-        <div class="col-md-3">
-          <div class="card stat-card border-0 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-              <i class="bi bi-building-fill stat-icon"></i>
-              <span class="growth-badge">
-                <i class="bi bi-arrow-up-right"></i> {{ s.cooperativesGrowthPercent }}%
-              </span>
-            </div>
-            <h2 class="fw-bold mt-3 mb-0">{{ s.totalCooperatives }}</h2>
-            <small class="text-secondary">Cooperativas</small>
-          </div>
-        </div>
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        {{ successMessage() }}
+      </div>
+    }
 
-        <div class="col-md-3">
-          <div class="card stat-card border-0 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-              <i class="bi bi-file-earmark-text-fill stat-icon"></i>
-              <span class="growth-badge">
-                <i class="bi bi-arrow-up-right"></i> +{{ s.activeProjectsGrowth }}
-              </span>
-            </div>
-            <h2 class="fw-bold mt-3 mb-0">{{ s.activeProjects }}</h2>
-            <small class="text-secondary">Projetos ativos</small>
-          </div>
-        </div>
+    @if (carregando() && !dashboard()) {
 
-        <div class="col-md-3">
-          <div class="card stat-card border-0 shadow-sm">
-            <div class="d-flex justify-content-between align-items-start">
-              <i class="bi bi-graph-up-arrow stat-icon"></i>
-              <span class="growth-badge negative">
-                <i class="bi bi-arrow-down-right"></i> {{ s.carbonVolumeGrowthPercent }}%
-              </span>
-            </div>
-            <h2 class="fw-bold mt-3 mb-0">{{ s.estimatedCarbonVolume }}</h2>
-            <small class="text-secondary">tCO₂e estimado</small>
-          </div>
-        </div>
+      <div class="empty-state">
+        <div class="spinner-border text-success"></div>
+        <p>Carregando dados da plataforma...</p>
       </div>
 
-      <div class="row g-4 mb-4">
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm p-4">
-            <div class="d-flex justify-content-between align-items-start mb-1">
-              <div>
-                <h6 class="fw-bold mb-0">Volume de carbono certificado</h6>
-                <small class="text-secondary">Últimos 12 meses · tCO₂e</small>
-              </div>
-              <div class="period-toggle">
-                <button [class.active]="selectedPeriod === '12m'" (click)="loadVolume('12m')">12m</button>
-                <button [class.active]="selectedPeriod === '6m'" (click)="loadVolume('6m')">6m</button>
-                <button [class.active]="selectedPeriod === '3m'" (click)="loadVolume('3m')">3m</button>
-              </div>
-            </div>
+    }
 
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="line-chart">
-              <defs>
-                <linearGradient id="chartFade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#14532d" stop-opacity="0.35" />
-                  <stop offset="100%" stop-color="#14532d" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-              <path [attr.d]="getChartAreaPath()" fill="url(#chartFade)" />
-              <polyline [attr.points]="getChartPoints()" fill="none" stroke="#14532d" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-            </svg>
+    @if (!dashboard() && !carregando()) {
 
-            <div class="d-flex justify-content-between mt-2">
-              <small class="text-secondary" *ngFor="let p of volumePoints()">{{ p.month }}</small>
-            </div>
-          </div>
-        </div>
+      <div class="panel-card empty-state">
+        <p>Os dados administrativos não estão disponíveis.</p>
 
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm p-4 h-100">
-            <h6 class="fw-bold mb-3">Distribuição por bioma</h6>
-            <div class="biome-row" *ngFor="let b of biomes()">
-              <div class="d-flex justify-content-between mb-1">
-                <span class="small">{{ b.name }}</span>
-                <span class="small fw-bold">{{ b.percent }}%</span>
-              </div>
-              <div class="progress" style="height: 6px;">
-                <div class="progress-bar" [ngClass]="b.colorClass" [style.width.%]="b.percent"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <button class="button-primary" (click)="carregarDados()">
+          Tentar novamente
+        </button>
       </div>
 
-      <div class="row g-4">
-        <div class="col-lg-8">
-          <div class="card border-0 shadow-sm p-4">
-            <div class="d-flex justify-content-between mb-3">
-              <h6 class="fw-bold mb-0">Fila de validação</h6>
-              <a href="javascript:void(0)" class="small text-success fw-bold">Ver todos <i class="bi bi-arrow-up-right"></i></a>
-            </div>
-            <div class="table-responsive">
-              <table class="table validation-table">
-                <thead>
-                  <tr>
-                    <th>Projeto</th>
-                    <th>Cooperativa</th>
-                    <th>Área</th>
-                    <th>Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let item of validationQueue()">
-                    <td class="fw-bold">{{ item.projectName }}</td>
-                    <td class="text-secondary">{{ item.cooperativeName }}</td>
-                    <td>{{ item.areaHectares | number }} ha</td>
-                    <td><span class="badge-status" [ngClass]="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td>
-                    <td><a href="javascript:void(0)" class="text-success fw-bold small">Revisar</a></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+    }
+
+    @if (dashboard(); as dados) {
+
+      <!-- VISÃO EXECUTIVA -->
+
+      @if (activeMenu === 'executive') {
+
+        <div class="section-heading">
+          <h2>Visão executiva</h2>
+          <p>Acompanhamento dos dados registrados na plataforma.</p>
         </div>
 
-        <div class="col-lg-4">
-          <div class="card border-0 shadow-sm p-4 h-100">
-            <h6 class="fw-bold mb-3">Indicadores ESG</h6>
-            <div class="biome-row" *ngFor="let esg of esgIndicators()">
-              <div class="d-flex justify-content-between mb-1">
-                <span class="small">{{ esg.label }}</span>
-                <span class="small fw-bold">{{ esg.score }}</span>
-              </div>
-              <div class="progress" style="height: 6px;">
-                <div class="progress-bar" [ngClass]="esg.colorClass" [style.width.%]="esg.score"></div>
-              </div>
-            </div>
-            <hr />
-            <div class="text-center">
-              <small class="text-secondary d-block">Score consolidado</small>
-              <h2 class="fw-bold text-success mb-0">{{ consolidatedScore }}/100</h2>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <div class="metrics-grid">
 
-    <!-- PRODUTORES -->
-    <section *ngIf="activeMenu === 'producers'">
-      <div class="card border-0 shadow-sm p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+          <article class="metric-card">
+            <i class="bi bi-people"></i>
+            <span>Produtores cadastrados</span>
+            <strong>
+              {{ dados.totalProdutores | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-map"></i>
+            <span>Propriedades</span>
+            <strong>
+              {{ dados.totalPropriedades | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-tree"></i>
+            <span>Área de conservação</span>
+            <strong>
+              {{ dados.areaConservacao | number:'1.0-2' }}
+              <small>ha</small>
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-folder"></i>
+            <span>Total de projetos</span>
+            <strong>
+              {{ dados.totalProjetos | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-hourglass-split"></i>
+            <span>Projetos em análise</span>
+            <strong>
+              {{ dados.projetosEmAnalise | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-check-circle"></i>
+            <span>Projetos aptos</span>
+            <strong>
+              {{ dados.projetosAptos | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>Projetos com pendências</span>
+            <strong>
+              {{ dados.projetosComPendencias | number:'1.0-0' }}
+            </strong>
+          </article>
+
+          <article class="metric-card">
+            <i class="bi bi-calculator"></i>
+            <span>Simulações realizadas</span>
+            <strong>
+              {{ dados.totalSimulacoes | number:'1.0-0' }}
+            </strong>
+          </article>
+
+        </div>
+
+        <!-- POTENCIAL DE CARBONO -->
+
+        <article class="carbon-card">
+
           <div>
-            <h6 class="fw-bold mb-0">Produtores cadastrados</h6>
-            <small class="text-secondary">{{ filteredProducers().length }} resultado(s)</small>
+            <p>Potencial anual estimado</p>
+            <strong>
+              {{ dados.potencialAnualEstimado | number:'1.0-2' }}
+            </strong>
+            <span>tCO₂e/ano</span>
           </div>
 
-          <div class="search-box search-box-full">
-            <i class="bi bi-search"></i>
-            <input
-              type="text"
-              placeholder="Buscar por nome, propriedade, bioma ou cooperativa..."
-              [(ngModel)]="searchTerm"
-              (ngModelChange)="onSearchChange($event)"
-            />
-          </div>
-        </div>
+          <i class="bi bi-leaf"></i>
 
-        <div class="table-responsive">
-          <table class="table validation-table">
-            <thead>
-              <tr>
-                <th>Produtor</th>
-                <th>Propriedade</th>
-                <th>Cooperativa</th>
-                <th>Bioma</th>
-                <th>Estágio</th>
-                <th>Progresso</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let producer of filteredProducers()">
-                <td class="fw-bold">{{ producer.name }}</td>
-                <td>{{ producer.propertyName }}</td>
-                <td class="text-secondary">{{ producer.cooperativeName }}</td>
-                <td>{{ producer.biome }}</td>
-                <td>
-                  <span class="badge-status" [ngClass]="certificationBadgeClass(producer.certificationStage)">
-                    {{ producer.certificationStage }}
-                  </span>
-                </td>
-                <td style="width: 160px;">
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="progress flex-grow-1" style="height: 6px;">
-                      <div class="progress-bar bar-green" [style.width.%]="producer.certificationProgressPercent"></div>
-                    </div>
-                    <small class="text-secondary">{{ producer.certificationProgressPercent }}%</small>
+          <small>
+            Estimativa educacional consolidada das simulações.
+            Não representa créditos certificados ou emitidos.
+          </small>
+
+        </article>
+
+        <!-- GRÁFICOS -->
+
+        <div class="charts-grid">
+
+          <article class="panel-card">
+
+            <h3>Projetos por status</h3>
+
+            @for (item of (dados.projetosPorStatus || []);
+                  track item.status) {
+
+              <div class="chart-item">
+
+                <div class="chart-label">
+                  <span>{{ statusLabel(item.status) }}</span>
+                  <strong>{{ item.total }}</strong>
+                </div>
+
+                <div class="bar-track">
+
+                  <div
+                    class="bar-value"
+                    [style.width.%]="percentualStatus(item.total)">
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+
+                </div>
+
+              </div>
+
+            } @empty {
+
+              <p class="muted">
+                Nenhum projeto registrado.
+              </p>
+
+            }
+
+          </article>
+
+          <article class="panel-card">
+
+            <h3>Projetos cadastrados por mês</h3>
+
+            @for (item of (dados.cadastrosPorMes || []);
+                  track item.ano + '-' + item.mes) {
+
+              <div class="chart-item">
+
+                <div class="chart-label">
+                  <span>
+                    {{ nomeMes(item.mes) }}/{{ item.ano }}
+                  </span>
+
+                  <strong>{{ item.total }}</strong>
+                </div>
+
+                <div class="bar-track">
+
+                  <div
+                    class="bar-value"
+                    [style.width.%]="
+                      item.total / maiorTotalMensal() * 100
+                    ">
+                  </div>
+
+                </div>
+
+              </div>
+
+            } @empty {
+
+              <p class="muted">
+                Nenhum cadastro registrado no período.
+              </p>
+
+            }
+
+          </article>
+
         </div>
 
-        <div *ngIf="filteredProducers().length === 0" class="text-center py-5">
-          <i class="bi bi-search fs-1 text-secondary mb-3"></i>
-          <p class="text-secondary mb-0">Nenhum produtor encontrado para "{{ searchTerm }}".</p>
-        </div>
-      </div>
-    </section>
+        <!-- DISTRIBUIÇÃO GEOGRÁFICA -->
 
-    <!-- Placeholder para seções ainda não detalhadas -->
-    <section *ngIf="activeMenu !== 'executive' && activeMenu !== 'producers'" class="card border-0 shadow-sm p-5 text-center">
-      <i class="bi bi-tools fs-1 text-secondary mb-3"></i>
-      <h5>Seção "{{ activeMenu }}" em construção</h5>
-      <p class="text-secondary">Essa área será detalhada em uma próxima etapa do projeto.</p>
-    </section>
+        <article class="panel-card">
+
+          <h3>Propriedades por estado</h3>
+
+          <div class="table-responsive">
+
+            <table class="admin-table">
+
+              <thead>
+                <tr>
+                  <th>Estado</th>
+                  <th>Propriedades</th>
+                  <th>Área de conservação</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (item of (dados.propriedadesPorEstado || []);
+                      track item.estado) {
+
+                  <tr>
+                    <td>{{ item.estado }}</td>
+                    <td>{{ item.total }}</td>
+                    <td>
+                      {{ item.areaConservacao | number:'1.0-2' }} ha
+                    </td>
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+                    <td colspan="3">
+                      Nenhuma propriedade registrada.
+                    </td>
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+        <article class="panel-card queue-card">
+
+          <div>
+            <h3>Fila de análise</h3>
+
+            <p>
+              {{ projetosPendentesDeAnalise() }}
+              projeto(s) enviado(s) ou em análise.
+            </p>
+          </div>
+
+          <button
+            class="button-primary"
+            (click)="setMenu('projects')">
+
+            Gerenciar projetos
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+        </article>
+
+      }
+
+      <!-- GESTÃO DE PROJETOS -->
+
+      @if (activeMenu === 'projects') {
+
+        <div class="section-heading">
+
+          <h2>Gestão de projetos</h2>
+
+          <p>Analise e acompanhe os projetos dos produtores.</p>
+
+        </div>
+
+        <article class="panel-card">
+
+          <div class="filters">
+
+            <input
+              type="search"
+              class="form-control"
+              aria-label="Buscar projetos"
+              placeholder="Buscar projeto, produtor ou propriedade..."
+              [ngModel]="buscaProjeto()"
+              (ngModelChange)="buscaProjeto.set($event)">
+
+            <select
+              class="form-select"
+              aria-label="Filtrar projetos por status"
+              [ngModel]="filtroStatus()"
+              (ngModelChange)="filtroStatus.set($event)">
+
+              <option [ngValue]="0">
+                Todos os status
+              </option>
+
+              @for (item of statusLista; track item.valor) {
+                <option [ngValue]="item.valor">
+                  {{ item.label }}
+                </option>
+              }
+
+            </select>
+
+          </div>
+
+          <p class="muted">
+            {{ projetosFiltrados().length }} projeto(s) encontrado(s)
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="admin-table">
+
+              <thead>
+                <tr>
+                  <th>Projeto</th>
+                  <th>Produtor</th>
+                  <th>Propriedade</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (projeto of projetosFiltrados();
+                      track projeto.id) {
+
+                  <tr>
+
+                    <td>
+                      <strong>{{ projeto.nome }}</strong>
+                      <small>{{ projeto.categoria }}</small>
+                    </td>
+
+                    <td>{{ projeto.produtor }}</td>
+
+                    <td>
+                      {{ projeto.propriedade }}
+                      <small>
+                        {{ projeto.municipio }}/{{ projeto.estado }}
+                      </small>
+                    </td>
+
+                    <td>
+                      <span
+                        class="status-badge"
+                        [ngClass]="statusClasse(projeto.status)">
+
+                        {{ statusLabel(projeto.status) }}
+
+                      </span>
+                    </td>
+
+                    <td>
+
+                      <button
+                        class="button-outline"
+                        (click)="abrirAnalise(projeto)">
+
+                        {{
+                          transicoesPermitidas(projeto.status).length
+                            ? 'Analisar'
+                            : 'Detalhes'
+                        }}
+
+                      </button>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+                    <td colspan="5" class="empty-state">
+                      Nenhum projeto encontrado.
+                    </td>
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+      }
+
+      <!-- GESTÃO DE USUÁRIOS -->
+
+      @if (activeMenu === 'users') {
+
+        <div class="section-heading">
+
+          <h2>Usuários cadastrados</h2>
+
+          <p>Acompanhe os usuários registrados na CarbonTrack.</p>
+
+        </div>
+
+        <article class="panel-card">
+
+          <div class="filters">
+
+            <input
+              type="search"
+              class="form-control"
+              aria-label="Buscar usuários"
+              placeholder="Buscar por nome ou e-mail..."
+              [ngModel]="buscaUsuario()"
+              (ngModelChange)="buscaUsuario.set($event)">
+
+          </div>
+
+          <p class="muted">
+            {{ usuariosFiltrados().length }} usuário(s) encontrado(s)
+          </p>
+
+          <div class="table-responsive">
+
+            <table class="admin-table">
+
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Propriedades</th>
+                  <th>Cadastro</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (usuario of usuariosFiltrados();
+                      track usuario.id) {
+
+                  <tr>
+
+                    <td><strong>{{ usuario.nome }}</strong></td>
+                    <td>{{ usuario.email }}</td>
+                    <td>{{ perfilLabel(usuario.perfil) }}</td>
+                    <td>{{ usuario.totalPropriedades }}</td>
+                    <td>{{ usuario.criadoEm | date:'dd/MM/yyyy' }}</td>
+
+                    <td>
+
+                      <span
+                        class="status-badge"
+                        [ngClass]="usuario.ativo
+                          ? 'status-success'
+                          : 'status-neutral'">
+
+                        {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+
+                      </span>
+
+                    </td>
+
+                  </tr>
+
+                } @empty {
+
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      Nenhum usuário encontrado.
+                    </td>
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+      }
+
+    }
+
+    <footer class="admin-footer">
+      CarbonTrack · Gestão ambiental e monitoramento de projetos
+    </footer>
+
   </main>
+
+  <!-- JANELA DE ANÁLISE -->
+
+  @if (projetoSelecionado(); as projeto) {
+
+    <div class="modal-overlay" (click)="fecharAnalise()">
+
+      <section
+        class="analysis-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="analysis-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header-custom">
+
+          <h2 id="analysis-title">Avaliação do projeto</h2>
+
+          <button
+            class="close-button"
+            aria-label="Fechar"
+            [disabled]="salvando()"
+            (click)="fecharAnalise()">
+
+            &times;
+
+          </button>
+
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <div class="project-summary">
+
+          <h3>{{ projeto.nome }}</h3>
+
+          <p>
+            <strong>Produtor:</strong> {{ projeto.produtor }}
+          </p>
+
+          <p>
+            <strong>Propriedade:</strong> {{ projeto.propriedade }}
+          </p>
+
+          <p>
+            <strong>Localização:</strong>
+            {{ projeto.municipio }}/{{ projeto.estado }}
+          </p>
+
+          <p>
+            <strong>Área de conservação:</strong>
+            {{ projeto.areaConservacao | number:'1.0-2' }} ha
+          </p>
+
+          <p>
+            <strong>Categoria:</strong> {{ projeto.categoria }}
+          </p>
+
+          <p>
+            <strong>Descrição:</strong>
+            {{ projeto.descricao || 'Não informada' }}
+          </p>
+
+          <p>
+
+            <strong>Status atual: </strong>
+
+            <span
+              class="status-badge"
+              [ngClass]="statusClasse(projeto.status)">
+
+              {{ statusLabel(projeto.status) }}
+
+            </span>
+
+          </p>
+
+        </div>
+
+        @if (transicoesPermitidas(projeto.status).length > 0) {
+
+          <div class="form-group">
+
+            <label for="novoStatus">Novo status</label>
+
+            <select
+              id="novoStatus"
+              class="form-select"
+              [disabled]="salvando()"
+              [ngModel]="novoStatus()"
+              (ngModelChange)="novoStatus.set($event)">
+
+              <option [ngValue]="null">
+                Selecione uma opção
+              </option>
+
+              @for (item of transicoesPermitidas(projeto.status);
+                    track item.valor) {
+
+                <option [ngValue]="item.valor">
+                  {{ item.label }}
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="observacao">
+              Observação ou justificativa
+            </label>
+
+            <textarea
+              id="observacao"
+              class="form-control"
+              rows="4"
+              [disabled]="salvando()"
+              placeholder="Descreva sua avaliação..."
+              [ngModel]="observacao()"
+              (ngModelChange)="observacao.set($event)">
+            </textarea>
+
+            @if (novoStatus() === 4 || novoStatus() === 6) {
+              <small class="text-danger">
+                A justificativa é obrigatória para este status.
+              </small>
+            }
+
+          </div>
+
+          <div class="modal-actions">
+
+            <button
+              class="button-outline"
+              [disabled]="salvando()"
+              (click)="fecharAnalise()">
+
+              Cancelar
+            </button>
+
+            <button
+              class="button-primary"
+              [disabled]="salvando() || novoStatus() === null"
+              (click)="salvarStatus()">
+
+              {{ salvando() ? 'Salvando...' : 'Salvar avaliação' }}
+
+            </button>
+
+          </div>
+
+        } @else {
+
+          <p class="muted mt-3">
+            Não há alterações administrativas disponíveis
+            para o status atual deste projeto.
+          </p>
+
+          <button
+            class="button-outline"
+            (click)="fecharAnalise()">
+
+            Fechar
+
+          </button>
+
+        }
+
+      </section>
+
+    </div>
+
+  }
+
 </div>
