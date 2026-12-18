@@ -191,12 +191,17 @@ builder.Services.AddSwaggerGen(options =>
 // CORS
 // ============================================
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? new[] { "http://localhost:4200" };
+
 builder.Services.AddCors(options =>
 {
   options.AddPolicy("CarbonTrackFrontend", policy =>
   {
     policy
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod();
   });
@@ -210,16 +215,20 @@ var app = builder.Build();
 
 app.UseHttpsRedirection();
 
-app.UseSwagger();
-
-app.UseSwaggerUI(options =>
+if (app.Environment.IsDevelopment() ||
+    app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
-  options.DocumentTitle = "CarbonTrack API";
+  app.UseSwagger();
 
-  options.SwaggerEndpoint(
-      "/swagger/v1/swagger.json",
-      "CarbonTrack API v1");
-});
+  app.UseSwaggerUI(options =>
+  {
+    options.DocumentTitle = "CarbonTrack API";
+
+    options.SwaggerEndpoint(
+        "/swagger/v1/swagger.json",
+        "CarbonTrack API v1");
+  });
+}
 
 app.UseRouting();
 
@@ -240,4 +249,3 @@ app.MapControllers();
 await AdminSeeder.InicializarAsync(app.Services);
 
 app.Run();
-
