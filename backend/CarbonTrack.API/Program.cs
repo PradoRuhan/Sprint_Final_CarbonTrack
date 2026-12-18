@@ -191,12 +191,17 @@ builder.Services.AddSwaggerGen(options =>
 // CORS
 // ============================================
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? new[] { "http://localhost:4200" };
+
 builder.Services.AddCors(options =>
 {
   options.AddPolicy("CarbonTrackFrontend", policy =>
   {
     policy
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod();
   });
